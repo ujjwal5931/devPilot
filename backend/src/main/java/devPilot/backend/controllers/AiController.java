@@ -40,9 +40,8 @@ public class AiController {
     private final AiModels models;
     private final AiUsageService usage;
     private final devPilot.backend.services.ai.OpenRouterClient openRouter;
-
-    @Value("${app.ai.embedding.model-name:gemini-embedding-001}")
-    private String embeddingModel;
+    private final devPilot.backend.services.ai.embedding.EmbeddingRouter embeddingRouter;
+    private final devPilot.backend.services.ai.embedding.EmbeddingQuota embeddingQuota;
 
     @GetMapping("/usage")
     public AiUsageResponse usage() {
@@ -74,15 +73,34 @@ public class AiController {
                     openRouterReady && openRouter.keyStatus().used() != null,
                     options));
         }
-        Counts embedded = usage.today(AiProvider.GEMINI, AiUsageService.KIND_EMBEDDING);
-        EmbeddingUsage embedding = new EmbeddingUsage(
-                AiProvider.GEMINI.displayName(),
-                embeddingModel,
-                embedded.requests(),
-                usage.embeddingRequestLimit(),
-                usage.embeddingPercent(),
-                usage.isLimited(AiProvider.GEMINI, AiUsageService.KIND_EMBEDDING));
-        return new AiUsageResponse(active.id(), providers, embedding, usage.nextReset());
+        var activeEmbedding = embeddingRouter.active();
+        List<EmbeddingUsage> embeddings = new ArrayList<>();
+        EmbeddingUsage current = null;
+        for (var provider : devPilot.backend.services.ai.embedding.EmbeddingProvider.values()) {
+            var u = embeddingQuota.usage(provider);
+            EmbeddingUsage item = new EmbeddingUsage(provider.id(), provider.displayName(),
+                    embeddingRouter.modelName(provider), embeddingRouter.isConfigured(provider),
+                    provider == activeEmbedding, u.used(), u.limit(), u.unit(), u.resetsDaily(),
+                    u.percent(), u.limited(), provider.privacyNote());
+            embeddings.add(item);
+            if (provider == activeEmbedding) {
+                current = item;
+            }
+        }
+        String login = currentUser.require().getGithubUsername();
+        return new AiUsageResponse(active.id(), providers, current, embeddings,
+                embeddingRouter.canChange(login), usage.nextReset());
+    }
+
+    /** Change the model that indexes code (app-wide). Every repository must be indexed again. */
+    @PutMapping("/embedding")
+    public AiUsageResponse chooseEmbedding(@RequestBody devPilot.backend.dto.AiDtos.ChooseEmbeddingRequest request) {
+        var provider = devPilot.backend.services.ai.embedding.EmbeddingProvider.from(request == null ? null : request.provider());
+        if (provider == null) {
+            throw new BadRequestException("Unknown search model. Use \"gemini\", \"openrouter\" or \"voyage\".");
+        }
+        embeddingRouter.switchTo(provider, currentUser.require().getGithubUsername());
+        return usage();
     }
 
     @PutMapping("/provider")

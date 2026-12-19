@@ -55,7 +55,7 @@ public class IndexingService {
     private final CodeChunker codeChunker;
     private final VectorStore vectorStore;
     private final AiQuota aiQuota;
-    private final devPilot.backend.services.ai.AiUsageService aiUsage;
+    private final devPilot.backend.services.ai.embedding.EmbeddingQuota embeddingQuota;
 
     @Value("${app.indexing.max-file-bytes:102400}")
     private long maxFileBytes;
@@ -66,8 +66,6 @@ public class IndexingService {
     @Value("${app.indexing.chunk-size:1500}")
     private int chunkSize;
 
-    @Value("${app.ai.embedding.requests-per-minute:80}")
-    private int requestsPerMinute;
 
     // ---------------------------------------------------------------- user actions
 
@@ -222,19 +220,8 @@ public class IndexingService {
             return;
         }
         List<Document> copy = new ArrayList<>(batch);
-        aiQuota.reserve(copy.size());
-        try {
-            aiQuota.withRetry(() -> vectorStore.add(copy));
-        } catch (RuntimeException ex) {
-            aiUsage.recordFailure(devPilot.backend.services.ai.AiProvider.GEMINI,
-                    devPilot.backend.services.ai.AiUsageService.KIND_EMBEDDING, ex);
-            throw ex;
-        }
-        long chars = 0;
-        for (Document d : copy) {
-            chars += d.getText() == null ? 0 : d.getText().length();
-        }
-        aiUsage.recordEmbeddings(copy.size(), chars / 4);
+        // The embedding router paces requests and records usage for the active search model
+        aiQuota.withRetry(() -> vectorStore.add(copy));
         batch.clear();
     }
 
@@ -265,13 +252,9 @@ public class IndexingService {
                 chunks += estimateChunks(size, chunkSize);
             }
         }
-        long used = aiUsage.today(devPilot.backend.services.ai.AiProvider.GEMINI,
-                devPilot.backend.services.ai.AiUsageService.KIND_EMBEDDING).requests();
-        long limit = aiUsage.embeddingRequestLimit();
-        long remaining = Math.max(0, limit - used);
-        double percent = limit <= 0 ? 0 : Math.round(chunks * 1000.0 / limit) / 10.0;
-        int minutes = requestsPerMinute <= 0 ? 1 : (int) Math.max(1, Math.ceil(chunks / (double) requestsPerMinute));
-        return new devPilot.backend.dto.AiDtos.IndexEstimate(files, (int) chunks, percent, remaining, chunks <= remaining, minutes);
+        var cost = embeddingQuota.estimate(chunks);
+        return new devPilot.backend.dto.AiDtos.IndexEstimate(files, (int) chunks, cost.percent(), cost.remaining(),
+                cost.fits(), cost.minutes(), cost.units(), cost.unit());
     }
 
     /** Chunks hold about {@code chunkSize} characters with a small overlap. */

@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { api, type AiProviderId } from "@/lib/api";
+import { api, type AiProviderId, type EmbeddingProviderId } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
 import { toast } from "@/components/ui/toast";
 
@@ -28,6 +28,25 @@ export function useChooseAi() {
       }
     },
     onError: (error: Error) => toast.add({ type: "error", title: "Couldn't switch AI", description: error.message }),
+  });
+}
+
+/** Switch the model that indexes code. Clears the index, so every repo list must refresh. */
+export function useChooseEmbedding() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (provider: EmbeddingProviderId) => api.chooseEmbedding(provider),
+    onSuccess: (usage) => {
+      queryClient.setQueryData(queryKeys.ai.usage(), usage);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.repos.all });
+      void queryClient.invalidateQueries({ queryKey: ["insights"] });
+      toast.add({
+        type: "success",
+        title: `Indexing now uses ${usage.embedding.provider}`,
+        description: "Index your repositories again to chat with them.",
+      });
+    },
+    onError: (error: Error) => toast.add({ type: "error", title: "Couldn't change the search model", description: error.message }),
   });
 }
 

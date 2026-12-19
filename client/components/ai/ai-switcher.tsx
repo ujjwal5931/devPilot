@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
-import { Check, Cpu, KeyRound, Layers } from "lucide-react";
+import { Check, Cpu, KeyRound } from "lucide-react";
 
 import type { AiProviderUsage } from "@/lib/api";
 import { formatPercent, useAiUsage, useChooseAi, usageTone } from "@/hooks/use-ai";
+import { EmbeddingPicker } from "@/components/ai/embedding-picker";
 import { UsageMeter } from "@/components/ai/usage-meter";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -63,7 +64,7 @@ export function AiSwitcher({ compact = false }: { compact?: boolean }) {
           </>
         )}
       </PopoverTrigger>
-      <PopoverContent align="end" sideOffset={8} className="w-[23rem] gap-0 p-0">
+      <PopoverContent align="end" sideOffset={8} className="max-h-[min(80vh,46rem)] w-[23rem] gap-0 overflow-y-auto p-0">
         <AiPanel />
       </PopoverContent>
     </Popover>
@@ -109,23 +110,7 @@ export function AiPanel({ className }: { className?: string }) {
         ))}
       </div>
 
-      <div className="border-t px-4 py-3">
-        <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="flex items-center gap-1.5 font-medium">
-            <Layers className="size-3.5 text-violet" />
-            Indexing · {data.embedding.provider}
-          </span>
-          <span className="font-mono text-muted-foreground tabular-nums">
-            {data.embedding.requestsToday.toLocaleString()} / {data.embedding.requestLimit.toLocaleString()} chunks
-          </span>
-        </div>
-        <UsageMeter percent={data.embedding.percentUsed} limited={data.embedding.rateLimited} className="mt-2" label="Embedding quota used today" />
-        <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-          {data.embedding.percentUsed >= 100
-            ? `Today's free indexing quota is used up. It refills in ${reset ?? "a few hours"}.`
-            : `Every chunk of code indexed and every question asked uses one embedding request.`}
-        </p>
-      </div>
+      <EmbeddingPicker embeddings={data.embeddings} canChange={data.canChangeEmbedding} resetsIn={reset} />
 
       <p className="border-t px-4 py-2.5 text-[11px] text-muted-foreground">
         Percentages are rough estimates of each provider&apos;s free daily limits.

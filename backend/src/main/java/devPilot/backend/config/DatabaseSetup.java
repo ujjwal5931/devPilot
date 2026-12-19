@@ -12,7 +12,7 @@ import lombok.extern.slf4j.Slf4j;
  *
  * <ul>
  *   <li>Creates the pgvector table with the size the current embedding model produces.
- *       If the model changed (e.g. Gemini 768 → local 384), the old vectors cannot be searched,
+ *       If the model changed (e.g. Gemini 768 → Voyage 1024), the old vectors cannot be searched,
  *       so the table is recreated and every repository is marked "needs re-index".</li>
  *   <li>Removes Hibernate's old CHECK constraint on index_status so new statuses (PAUSED) are allowed.</li>
  * </ul>
@@ -24,16 +24,18 @@ public class DatabaseSetup {
 
     private final JdbcTemplate jdbc;
 
+    /** Used until a search model has been chosen in the app (stored in app_settings). */
     @Value("${spring.ai.vectorstore.pgvector.dimensions}")
-    private int dimensions;
+    private int defaultDimensions;
 
     public void run() {
         jdbc.execute("CREATE EXTENSION IF NOT EXISTS vector");
         jdbc.execute("CREATE EXTENSION IF NOT EXISTS hstore");
         jdbc.execute("CREATE EXTENSION IF NOT EXISTS \"uuid-ossp\"");
+        createSettingsTable();
 
         dropStatusCheckConstraint();
-        prepareVectorTable();
+        prepareVectorTable(storedDimensions(), "DevPilot switched to a new search model. Index this repository again.");
         jdbc.execute("""
                 CREATE TABLE IF NOT EXISTS ai_usage (
                   day date NOT NULL,
@@ -61,7 +63,27 @@ public class DatabaseSetup {
                 """);
     }
 
-    private void prepareVectorTable() {
+    /** Small key/value table for app-wide settings (e.g. which model indexes code). */
+    public void createSettingsTable() {
+        jdbc.execute("CREATE TABLE IF NOT EXISTS app_settings (key varchar(100) PRIMARY KEY, value text)");
+    }
+
+    private int storedDimensions() {
+        String value = jdbc.query("SELECT value FROM app_settings WHERE key = 'embedding.dimensions'",
+                rs -> rs.next() ? rs.getString(1) : null);
+        try {
+            return value == null ? defaultDimensions : Integer.parseInt(value);
+        } catch (NumberFormatException ex) {
+            return defaultDimensions;
+        }
+    }
+
+    /**
+     * Makes sure vector_store holds vectors of the given size. When the size differs, the old
+     * vectors cannot be searched any more: the table is recreated and every repository is marked
+     * "needs indexing" with the given message.
+     */
+    public void prepareVectorTable(int dimensions, String resetMessage) {
         Integer current = jdbc.query("""
                 SELECT a.atttypmod FROM pg_attribute a
                 WHERE a.attrelid = to_regclass('public.vector_store') AND a.attname = 'embedding'
@@ -74,9 +96,8 @@ public class DatabaseSetup {
             jdbc.update("""
                     UPDATE repositories
                     SET index_status = 'PENDING', chunk_count = 0, files_processed = 0, files_total = 0,
-                        indexed_at = NULL, current_file = NULL,
-                        error_message = 'DevPilot switched to a new search model. Index this repository again.'
-                    """);
+                        indexed_at = NULL, current_file = NULL, error_message = ?
+                    """, resetMessage);
         }
 
         jdbc.execute("""
@@ -87,10 +108,13 @@ public class DatabaseSetup {
                   embedding vector(%d)
                 )
                 """.formatted(dimensions));
-        jdbc.execute("""
-                CREATE INDEX IF NOT EXISTS spring_ai_vector_index
-                ON public.vector_store USING HNSW (embedding vector_cosine_ops)
-                """);
+        // pgvector's HNSW index supports up to 2000 dimensions; bigger vectors are searched without it
+        if (dimensions <= 2000) {
+            jdbc.execute("""
+                    CREATE INDEX IF NOT EXISTS spring_ai_vector_index
+                    ON public.vector_store USING HNSW (embedding vector_cosine_ops)
+                    """);
+        }
         // Makes "delete all vectors of one repository" fast
         jdbc.execute("""
                 CREATE INDEX IF NOT EXISTS vector_store_repo_idx

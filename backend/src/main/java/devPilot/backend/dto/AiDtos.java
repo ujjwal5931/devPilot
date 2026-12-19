@@ -30,20 +30,32 @@ public final class AiDtos {
     public record ModelOption(String id, String name, Integer contextLength) {
     }
 
+    /** One indexing (search) model. requestsToday/requestLimit are in {@code unit}. */
     public record EmbeddingUsage(
+            String id,
             String provider,
             String model,
+            boolean configured,
+            boolean active,
             long requestsToday,
             long requestLimit,
+            String unit,
+            boolean resetsDaily,
             double percentUsed,
-            boolean rateLimited) {
+            boolean rateLimited,
+            String privacyNote) {
     }
 
     public record AiUsageResponse(
             String activeProvider,
             List<ProviderUsage> providers,
             EmbeddingUsage embedding,
+            List<EmbeddingUsage> embeddings,
+            boolean canChangeEmbedding,
             Instant resetsAt) {
+    }
+
+    public record ChooseEmbeddingRequest(String provider) {
     }
 
     public record ChooseProviderRequest(String provider, String model) {
@@ -56,6 +68,8 @@ public final class AiDtos {
             double percentOfDaily,
             long remainingToday,
             boolean fitsToday,
-            int estimatedMinutes) {
+            int estimatedMinutes,
+            long units,
+            String unit) {
     }
 }

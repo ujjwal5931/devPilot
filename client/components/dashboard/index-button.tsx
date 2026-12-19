@@ -60,18 +60,20 @@ export function IndexButton({
           <div className="space-y-2">
             <UsageMeter percent={embedding.percentUsed} extra={e.percentOfDaily} limited={embedding.rateLimited} />
             <p className="text-xs leading-relaxed text-muted-foreground">
-              About <span className="font-medium text-foreground">{e.estimatedChunks.toLocaleString()} chunks</span> from {e.files} files:
-              {" "}≈<span className="font-medium text-foreground">{formatPercent(e.percentOfDaily)}</span>{" "}of today&apos;s free indexing quota
-              ({e.remainingToday.toLocaleString()} chunks left). Takes about {e.estimatedMinutes} min.
+              About <span className="font-medium text-foreground">{e.estimatedChunks.toLocaleString()} chunks</span> from {e.files} files,
+              indexed with {embedding.provider}: ≈<span className="font-medium text-foreground">{formatPercent(e.percentOfDaily)}</span>{" "}of
+              {embedding.resetsDaily ? " today's" : " your"} free allowance ({e.remainingToday.toLocaleString()} {e.unit} left).
+              Takes about {e.estimatedMinutes} min.
             </p>
             {!e.fitsToday && !quotaGone && (
               <p className="rounded-md border border-warning/40 bg-warning/10 px-2.5 py-1.5 text-xs">
-                This is more than what&apos;s left today. Indexing will pause when the quota runs out; resume it tomorrow.
+                This is more than what&apos;s left. Indexing stops when the quota runs out; start it again after it refills,
+                or pick another indexing model in the AI panel.
               </p>
             )}
             {quotaGone && (
               <p className="rounded-md border border-destructive/40 bg-destructive/10 px-2.5 py-1.5 text-xs">
-                Today&apos;s free indexing quota is used up. Try again after it resets.
+                {embedding.provider}&apos;s free indexing quota is used up. Pick another indexing model in the AI panel, or wait for it to refill.
               </p>
             )}
           </div>

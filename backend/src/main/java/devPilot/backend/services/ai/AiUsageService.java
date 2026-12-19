@@ -28,6 +28,7 @@ public class AiUsageService {
 
     public static final String KIND_CHAT = "chat";
     public static final String KIND_EMBEDDING = "embedding";
+    public static final String KIND_EMBEDDING_CALLS = "embedding_calls";
     public static final ZoneId QUOTA_ZONE = ZoneId.of("America/Los_Angeles");
 
     /** Average tokens per chat request until we have real numbers for today. */
@@ -52,9 +53,6 @@ public class AiUsageService {
     @Value("${app.ai.limits.openrouter.requests-per-day:50}")
     private long openRouterRequestsPerDay;
 
-    @Value("${app.ai.limits.embedding.requests-per-day:1000}")
-    private long embeddingRequestsPerDay;
-
     /** "groq:chat" → until when the provider refused requests (429). */
     private final Map<String, Instant> limitedUntil = new ConcurrentHashMap<>();
 
@@ -64,9 +62,18 @@ public class AiUsageService {
         add(provider.id(), KIND_CHAT, 1, tokens);
     }
 
-    /** Gemini's free tier counts every embedded text as one request. */
-    public void recordEmbeddings(int texts, long tokens) {
-        add(AiProvider.GEMINI.id(), KIND_EMBEDDING, texts, tokens);
+    /** Embedding usage of one request batch: texts embedded, API calls made, tokens. */
+    public void recordEmbeddings(String providerId, int texts, int calls, long tokens) {
+        add(providerId, KIND_EMBEDDING, texts, tokens);
+        add(providerId, KIND_EMBEDDING_CALLS, calls, 0);
+    }
+
+    public void recordEmbeddingFailure(String providerId, Throwable ex) {
+        if (!AiQuota.isRateLimit(ex)) {
+            return;
+        }
+        Instant until = AiQuota.isDailyLimit(ex) ? nextReset() : Instant.now().plusSeconds(60);
+        limitedUntil.put(providerId + ":" + KIND_EMBEDDING, until);
     }
 
     public void recordFailure(AiProvider provider, String kind, Throwable ex) {
@@ -108,10 +115,26 @@ public class AiUsageService {
     }
 
     private Counts localToday(AiProvider provider, String kind) {
+        return today(provider.id(), kind);
+    }
+
+    /** Today's counts for any provider id (chat or embedding). */
+    public Counts today(String providerId, String kind) {
         try {
             return jdbc.query("SELECT requests, tokens FROM ai_usage WHERE day = ? AND provider = ? AND kind = ?",
                     rs -> rs.next() ? new Counts(rs.getLong(1), rs.getLong(2)) : new Counts(0, 0),
-                    today(), provider.id(), kind);
+                    today(), providerId, kind);
+        } catch (RuntimeException ex) {
+            return new Counts(0, 0);
+        }
+    }
+
+    /** All-time counts, for one-time allowances like Voyage's free tokens. */
+    public Counts total(String providerId, String kind) {
+        try {
+            return jdbc.query("SELECT coalesce(sum(requests), 0), coalesce(sum(tokens), 0) FROM ai_usage WHERE provider = ? AND kind = ?",
+                    rs -> rs.next() ? new Counts(rs.getLong(1), rs.getLong(2)) : new Counts(0, 0),
+                    providerId, kind);
         } catch (RuntimeException ex) {
             return new Counts(0, 0);
         }
@@ -137,10 +160,6 @@ public class AiUsageService {
         };
     }
 
-    public long embeddingRequestLimit() {
-        return embeddingRequestsPerDay;
-    }
-
     /** Share of today's chat quota used, 0-100. */
     public double chatPercent(AiProvider provider) {
         Counts c = today(provider, KIND_CHAT);
@@ -159,18 +178,19 @@ public class AiUsageService {
         return round(Math.min(100, percent));
     }
 
-    public double embeddingPercent() {
-        double percent = ratio(today(AiProvider.GEMINI, KIND_EMBEDDING).requests(), embeddingRequestsPerDay);
-        if (isLimited(AiProvider.GEMINI, KIND_EMBEDDING)
-                && limitedUntil.get(AiProvider.GEMINI.id() + ":" + KIND_EMBEDDING).isAfter(Instant.now().plusSeconds(120))) {
-            percent = 100;
-        }
-        return round(Math.min(100, percent));
+    public boolean isLimited(AiProvider provider, String kind) {
+        return isLimited(provider.id(), kind);
     }
 
-    public boolean isLimited(AiProvider provider, String kind) {
-        Instant until = limitedUntil.get(provider.id() + ":" + kind);
+    public boolean isLimited(String providerId, String kind) {
+        Instant until = limitedUntil.get(providerId + ":" + kind);
         return until != null && until.isAfter(Instant.now());
+    }
+
+    /** Limited until the daily reset (not just for a minute). */
+    public boolean isLimitedForToday(String providerId, String kind) {
+        Instant until = limitedUntil.get(providerId + ":" + kind);
+        return until != null && until.isAfter(Instant.now().plusSeconds(120));
     }
 
     public Instant nextReset() {
@@ -181,11 +201,11 @@ public class AiUsageService {
         return LocalDate.now(QUOTA_ZONE);
     }
 
-    static double ratio(double used, double limit) {
+    public static double ratio(double used, double limit) {
         return limit <= 0 ? 0 : used * 100.0 / limit;
     }
 
-    static double round(double value) {
+    public static double round(double value) {
         return Math.round(value * 10) / 10.0;
     }
 }

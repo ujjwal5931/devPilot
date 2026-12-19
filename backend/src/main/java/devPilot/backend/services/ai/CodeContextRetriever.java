@@ -18,7 +18,6 @@ public class CodeContextRetriever {
 
     private final VectorStore vectorStore;
     private final CitationMapper citationMapper;
-    private final AiUsageService aiUsage;
 
     public RetrievedContext retrieve(UUID repositoryId, String question, String filePath) {
         var b = new FilterExpressionBuilder();
@@ -33,8 +32,7 @@ public class CodeContextRetriever {
                 .filterExpression(filter)
                 .build();
 
-        // The question itself is embedded (one Gemini embedding request)
-        aiUsage.recordEmbeddings(1, Math.max(1, question.length() / 4));
+        // The question itself is embedded by the active search model (usage is recorded there)
         var documents = vectorStore.similaritySearch(search);
 
         var citations = documents.stream()

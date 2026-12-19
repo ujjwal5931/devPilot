@@ -154,15 +154,27 @@ export type AiProviderUsage = {
 export type AiUsage = {
   activeProvider: AiProviderId;
   providers: AiProviderUsage[];
-  embedding: {
-    provider: string;
-    model: string;
-    requestsToday: number;
-    requestLimit: number;
-    percentUsed: number;
-    rateLimited: boolean;
-  };
+  embedding: EmbeddingUsage;
+  embeddings: EmbeddingUsage[];
+  canChangeEmbedding: boolean;
   resetsAt: string;
+};
+
+export type EmbeddingProviderId = "gemini" | "openrouter" | "voyage";
+
+export type EmbeddingUsage = {
+  id: EmbeddingProviderId;
+  provider: string;
+  model: string;
+  configured: boolean;
+  active: boolean;
+  requestsToday: number;
+  requestLimit: number;
+  unit: string;
+  resetsDaily: boolean;
+  percentUsed: number;
+  rateLimited: boolean;
+  privacyNote: string;
 };
 
 export type IndexEstimate = {
@@ -172,6 +184,8 @@ export type IndexEstimate = {
   remainingToday: number;
   fitsToday: boolean;
   estimatedMinutes: number;
+  units: number;
+  unit: string;
 };
 
 export type RepoInsights = {
@@ -337,6 +351,8 @@ export const api = {
   aiUsage: () => apiFetch<AiUsage>("/api/ai/usage"),
   chooseAi: (provider: AiProviderId, model?: string) =>
     apiFetch<AiUsage>("/api/ai/provider", { method: "PUT", body: JSON.stringify({ provider, model }) }),
+  chooseEmbedding: (provider: EmbeddingProviderId) =>
+    apiFetch<AiUsage>("/api/ai/embedding", { method: "PUT", body: JSON.stringify({ provider }) }),
   indexEstimate: (id: string) => apiFetch<IndexEstimate>(`/api/repos/${id}/index/estimate`),
   insights: (id: string) => apiFetch<RepoInsights>(`/api/repos/${id}/insights`),
   codeMap: (id: string) => apiFetch<CodeMap>(`/api/repos/${id}/codemap`),
