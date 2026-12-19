@@ -100,7 +100,7 @@ when it shows *Ready*, click **Chat** and ask questions about the code.
 
 - **Indexing models and their free limits** (switch in the AI panel → Indexing model):
   - Gemini `gemini-embedding-001`: about 1,000 chunks a day, resets at midnight Pacific (1:30 PM IST).
-  - OpenRouter `nvidia/nemotron-3-embed-1b:free`: counts requests (64 chunks each), shared with OpenRouter's
+  - OpenRouter `nvidia/nemotron-3.5-embed-1b:free`: counts requests (64 chunks each), shared with OpenRouter's
     free chat models (50 a day without credits). Free endpoints may keep and train on what you send:
     fine for public repos, avoid for private ones.
   - Voyage AI `voyage-code-3`: one-time free tokens (`VOYAGE_API_KEY`). Without a payment method Voyage allows

@@ -46,6 +46,7 @@ public class EmbeddingRouter {
     private final RepositoryRepository repositoryRepository;
     private final AiUsageService usage;
     private final ObjectProvider<org.springframework.ai.google.genai.text.GoogleGenAiTextEmbeddingModel> geminiModel;
+    private final devPilot.backend.services.ai.OpenRouterClient openRouter;
 
     @Value("${app.ai.embedding.default-provider:gemini}")
     private String defaultProvider;
@@ -90,7 +91,9 @@ public class EmbeddingRouter {
 
     public EmbeddingRouter(JdbcTemplate jdbc, DatabaseSetup databaseSetup, RepositoryRepository repositoryRepository,
             AiUsageService usage,
-            ObjectProvider<org.springframework.ai.google.genai.text.GoogleGenAiTextEmbeddingModel> geminiModel) {
+            ObjectProvider<org.springframework.ai.google.genai.text.GoogleGenAiTextEmbeddingModel> geminiModel,
+            devPilot.backend.services.ai.OpenRouterClient openRouter) {
+        this.openRouter = openRouter;
         this.jdbc = jdbc;
         this.databaseSetup = databaseSetup;
         this.repositoryRepository = repositoryRepository;
@@ -142,9 +145,15 @@ public class EmbeddingRouter {
     public String modelName(EmbeddingProvider provider) {
         return switch (provider) {
             case GEMINI -> geminiModelName;
-            case OPENROUTER -> openRouterModelName;
+            case OPENROUTER -> resolvedOpenRouterModel();
             case VOYAGE -> voyageModelName;
         };
+    }
+
+    /** Free models come and go on OpenRouter: use the configured one if it exists, else the first free one. */
+    private String resolvedOpenRouterModel() {
+        List<String> free = isConfigured(EmbeddingProvider.OPENROUTER) ? openRouter.freeEmbeddingModels() : List.of();
+        return free.isEmpty() || free.contains(openRouterModelName) ? openRouterModelName : free.get(0);
     }
 
     /** Texts sent in one request. */
@@ -255,7 +264,7 @@ public class EmbeddingRouter {
     private synchronized HttpEmbeddingModel http(EmbeddingProvider provider) {
         return httpModels.computeIfAbsent(provider, p -> p == EmbeddingProvider.VOYAGE
                 ? new HttpEmbeddingModel(voyageBaseUrl, voyageKey, voyageModelName, true)
-                : new HttpEmbeddingModel(openRouterBaseUrl, openRouterKey, openRouterModelName, false));
+                : new HttpEmbeddingModel(openRouterBaseUrl, openRouterKey, resolvedOpenRouterModel(), false));
     }
 
     /** Wait so that {@code units} more requests (Gemini: texts) stay under the per-minute limit. */

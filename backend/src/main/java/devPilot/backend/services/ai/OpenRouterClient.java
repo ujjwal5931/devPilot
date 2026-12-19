@@ -74,6 +74,34 @@ public class OpenRouterClient {
         return cachedModels;
     }
 
+    private List<String> cachedEmbeddingModels = List.of();
+    private Instant embeddingModelsFetchedAt = Instant.EPOCH;
+
+    /** Free embedding models (ids ending in ":free"), from GET /embeddings/models. Cached for an hour. */
+    public synchronized List<String> freeEmbeddingModels() {
+        if (!cachedEmbeddingModels.isEmpty() && embeddingModelsFetchedAt.isAfter(Instant.now().minusSeconds(3600))) {
+            return cachedEmbeddingModels;
+        }
+        try {
+            Map<String, Object> body = http.get().uri("/embeddings/models").retrieve().body(MAP);
+            List<String> found = new ArrayList<>();
+            if (body != null && body.get("data") instanceof List<?> list) {
+                for (Object item : list) {
+                    if (item instanceof Map<?, ?> m && String.valueOf(m.get("id")).endsWith(":free")) {
+                        found.add(String.valueOf(m.get("id")));
+                    }
+                }
+            }
+            if (!found.isEmpty()) {
+                cachedEmbeddingModels = found;
+                embeddingModelsFetchedAt = Instant.now();
+            }
+        } catch (RuntimeException ex) {
+            log.warn("Could not load OpenRouter embedding models: {}", ex.getMessage());
+        }
+        return cachedEmbeddingModels;
+    }
+
     /** Today's free-model requests for this key (GET /key). Cached for 30 seconds. */
     public synchronized KeyStatus keyStatus() {
         if (!models.isConfigured(AiProvider.OPENROUTER)) {
