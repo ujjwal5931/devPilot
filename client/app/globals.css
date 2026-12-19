@@ -1,0 +1,204 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@source "../node_modules/streamdown/dist/**/*.js";
+@source "../node_modules/@streamdown/code/dist/**/*.js";
+
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
+  --font-heading: var(--font-plex-sans);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-accent-soft: var(--accent-soft);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* DevPilot palette: paper #F6F7F9, ink #16202A, slate #5B6875, line #DCE1E6, teal #0E8F7E */
+  --background: #f6f7f9;
+  --foreground: #16202a;
+  --card: #ffffff;
+  --card-foreground: #16202a;
+  --popover: #ffffff;
+  --popover-foreground: #16202a;
+  --primary: #0e8f7e;
+  --primary-foreground: #ffffff;
+  --secondary: #eceff2;
+  --secondary-foreground: #16202a;
+  --muted: #eceff2;
+  --muted-foreground: #5b6875;
+  --accent: #e9edf0;
+  --accent-foreground: #16202a;
+  --accent-soft: #e3f3f0;
+  --violet: #6d5bd0;
+  --violet-soft: #ece9fb;
+  --destructive: #c8372d;
+  --success: #1f8a4c;
+  --warning: #b7791f;
+  --border: #dce1e6;
+  --input: #cfd6dc;
+  --ring: #0e8f7e;
+  --chart-1: #0e8f7e;
+  --chart-2: #3b6ea5;
+  --chart-3: #b7791f;
+  --chart-4: #7a5aa6;
+  --chart-5: #5b6875;
+  --radius: 0.5rem;
+  --sidebar: #eef1f4;
+  --sidebar-foreground: #16202a;
+  --sidebar-primary: #0e8f7e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e1e6ea;
+  --sidebar-accent-foreground: #16202a;
+  --sidebar-border: #dce1e6;
+  --sidebar-ring: #0e8f7e;
+}
+
+.dark {
+  /* Cockpit palette: hull #0A1020, panel #0F1830, rail #070C18, line #1F2C48,
+     ink #E4EBF7, slate #8C9BB8, signal teal #2DD4BF, trace violet #9B8AFB */
+  --background: #0a1020;
+  --foreground: #e4ebf7;
+  --card: #0f1830;
+  --card-foreground: #e4ebf7;
+  --popover: #111b34;
+  --popover-foreground: #e4ebf7;
+  --primary: #2dd4bf;
+  --primary-foreground: #04201c;
+  --secondary: #16223d;
+  --secondary-foreground: #e4ebf7;
+  --muted: #16223d;
+  --muted-foreground: #8c9bb8;
+  --accent: #1a2747;
+  --accent-foreground: #e4ebf7;
+  --accent-soft: #0f2f38;
+  --violet: #9b8afb;
+  --violet-soft: #221d4a;
+  --destructive: #f2727a;
+  --success: #4ade9b;
+  --warning: #f5b94d;
+  --border: #1f2c48;
+  --input: #26355a;
+  --ring: #2dd4bf;
+  --chart-1: #2dd4bf;
+  --chart-2: #9b8afb;
+  --chart-3: #f5b94d;
+  --chart-4: #5fa8f5;
+  --chart-5: #f2727a;
+  --sidebar: #070c18;
+  --sidebar-foreground: #e4ebf7;
+  --sidebar-primary: #2dd4bf;
+  --sidebar-primary-foreground: #04201c;
+  --sidebar-accent: #121d36;
+  --sidebar-accent-foreground: #e4ebf7;
+  --sidebar-border: #152038;
+  --sidebar-ring: #2dd4bf;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    font-family: var(--font-plex-sans), system-ui, sans-serif;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "ss02";
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  code, kbd, pre, samp {
+    font-family: var(--font-plex-mono), ui-monospace, monospace;
+  }
+}
+
+/* Cockpit details: a faint instrument grid behind pages, and a soft signal glow */
+@utility cockpit-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--border) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--border) 45%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@utility glow-signal {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 40%, transparent),
+    0 0 24px -6px color-mix(in oklab, var(--primary) 55%, transparent);
+}
+
+@utility glow-trace {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--violet) 40%, transparent),
+    0 0 24px -6px color-mix(in oklab, var(--violet) 55%, transparent);
+}
+
+@keyframes signal-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@utility animate-signal {
+  animation: signal-pulse 2.4s ease-in-out infinite;
+}
+
+/* No colour animations while switching light/dark */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
