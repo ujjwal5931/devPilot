@@ -24,6 +24,21 @@ adapted to use **Google Gemini** and a **Neon** cloud database.
 
 ## Features
 
+- **Choose your AI**: switch between Groq, Gemini and OpenRouter's free models at any time (header pill
+  or Settings). Each provider shows how much of today's free quota is used, with a rough estimate per chat
+  question and per interview.
+- **Choose the indexing model**: Gemini, OpenRouter's free embedding model (NVIDIA Nemotron) or Voyage AI
+  (`voyage-code-3`, tuned for code). One model indexes for the whole app; switching asks for confirmation
+  and clears the index, because vectors from different models can't be mixed.
+- **Indexing estimate**: before indexing, see roughly how many chunks a repo makes and what share of the
+  active indexing model's free allowance that uses.
+- **Repo insights**: languages, folders, biggest files, test files and the detected tech stack.
+- **Code map**: interactive graph of which file imports which (Java, Kotlin, JS/TS, Python). Hover to
+  trace, click to open the file.
+- **Docs writer**: README, architecture overview (with a Mermaid diagram), API reference or resume points,
+  written from the indexed code. Copy or download as Markdown.
+- **Interview history**: score over time, weakest and strongest topics, past reports.
+
 - **Interview mode**: an AI interviewer asks questions about *your* repository (intern / junior / senior,
   whole project / backend / frontend / system design). Each question is written from real code, each answer
   is scored 0–10 with what worked, what to improve and a model answer, and you get a final report with next
@@ -50,13 +65,16 @@ GitHub → Settings → Developer settings → OAuth Apps → **New OAuth App**
 
 Copy the **Client ID**, click **Generate a new client secret**, and paste both into `backend/.env`.
 
-### 2. Get a Groq API key
-https://console.groq.com/keys → **Create API Key** → paste it into `GROQ_API_KEY=` in `backend/.env`.
+### 2. Get AI keys
+- Gemini (needed for indexing, optional for chat): https://aistudio.google.com/apikey → `GEMINI_API_KEY=`
+- Groq (chat): https://console.groq.com/keys → `GROQ_API_KEY=`
+- OpenRouter (free chat models, optional): https://openrouter.ai/keys → `OPENROUTER_API_KEY=`
 
 ### 3. Check `backend/.env`
 All of these must be filled in (no quotes, no spaces around `=`):
-`DB_URL, DB_USERNAME, DB_PASSWORD, GROQ_API_KEY, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET,
-TOKEN_ENCRYPTOR_PASSWORD, TOKEN_ENCRYPTOR_SALT` (`GEMINI_API_KEY` is only needed if you switch back to Gemini).
+`DB_URL, DB_USERNAME, DB_PASSWORD, GEMINI_API_KEY, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET,
+TOKEN_ENCRYPTOR_PASSWORD, TOKEN_ENCRYPTOR_SALT`, plus at least one of `GROQ_API_KEY` / `OPENROUTER_API_KEY`
+(or use Gemini for chat too). See `backend/.env.example` for every setting.
 
 `client/.env.local` already contains `NEXT_PUBLIC_API_BASE_URL=http://localhost:8080`.
 
@@ -80,16 +98,36 @@ when it shows *Ready*, click **Chat** and ask questions about the code.
 
 ## Things to know
 
-- **First start downloads the local search model** (~90 MB) into `~/.devpilot/models`. Later starts are instant.
+- **Indexing models and their free limits** (switch in the AI panel → Indexing model):
+  - Gemini `gemini-embedding-001`: about 1,000 chunks a day, resets at midnight Pacific (1:30 PM IST).
+  - OpenRouter `nvidia/nemotron-3-embed-1b:free`: counts requests (64 chunks each), shared with OpenRouter's
+    free chat models (50 a day without credits). Free endpoints may keep and train on what you send:
+    fine for public repos, avoid for private ones.
+  - Voyage AI `voyage-code-3`: one-time free tokens (`VOYAGE_API_KEY`). Without a payment method Voyage allows
+    3 requests a minute; raise `VOYAGE_REQUESTS_PER_MINUTE` after adding one.
+- **Only the owner can switch the indexing model** on the deployed site: set `ADMIN_GITHUB_USERS` to your
+  GitHub username.
 - **Switching search models needs a re-index.** On startup DevPilot checks the vector size; if it changed
-  (e.g. Gemini 768 → local 384) it recreates `vector_store` and marks repositories "Not indexed".
-- **Groq free tier** has per-minute/day limits for chat. If you hit one, the chat shows a clear message;
-  wait a minute. Indexing never uses Groq.
-- **Switch back to Gemini:** see the commented block in `application.properties` (AI providers section).
+  it recreates `vector_store` and marks repositories "Not indexed".
+- **Free-tier limits** used for the usage % live in `application.properties` (`app.ai.limits.*`).
+  OpenRouter's real count comes from your key.
 - Limits you can tune in `application.properties`: `app.indexing.chunk-size`, `app.indexing.max-files`,
   `app.indexing.max-file-bytes`.
 - `.env` and `.env.local` are git-ignored. Never commit or share them.
 - `_to_delete/` holds temporary setup files – safe to delete.
+
+## Deploy (Render + Vercel + Neon)
+
+- **Backend → Render**: Web Service, Docker, root directory `backend` (uses `backend/Dockerfile`),
+  health check `/actuator/health`. Set every variable from `backend/.env.example`, with
+  `FRONTEND_URL`, `CORS_ORIGINS` and `OAUTH_REDIRECT_BASE` = the Vercel address.
+- **Frontend → Vercel**: root directory `client`. Set `BACKEND_URL` = the Render address and
+  `NEXT_PUBLIC_API_BASE_URL=same-origin`. The site forwards `/api`, `/oauth2` and `/login/oauth2` to the
+  backend, so login cookies stay first-party.
+- **GitHub OAuth (production)**: a second OAuth App with Homepage = the Vercel address and callback
+  `https://<vercel address>/login/oauth2/code/github`. Put its id/secret in Render.
+- **Database**: the same Neon database works for local and deployed.
+- Render's free server sleeps after 15 minutes without traffic; the first request then takes about a minute.
 
 ## Project map
 
