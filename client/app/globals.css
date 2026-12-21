@@ -14,6 +14,7 @@
   --font-sans: var(--font-plex-sans);
   --font-mono: var(--font-plex-mono);
   --font-heading: var(--font-plex-sans);
+  --font-display: var(--font-instrument-serif);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-accent-soft: var(--accent-soft);
@@ -189,6 +190,54 @@
   animation: signal-pulse 2.4s ease-in-out infinite;
 }
 
+/* Landing page */
+html {
+  scroll-behavior: smooth;
+}
+
+@utility hero-grid-mask {
+  mask-image: radial-gradient(ellipse 80% 70% at 60% 40%, black 30%, transparent 75%);
+}
+
+@utility hero-glow {
+  background:
+    radial-gradient(40rem 28rem at 75% 35%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 70%),
+    radial-gradient(30rem 22rem at 90% 70%, color-mix(in oklab, var(--violet) 16%, transparent), transparent 70%);
+}
+
+@utility cta-glow {
+  background: radial-gradient(36rem 20rem at 50% 60%, color-mix(in oklab, var(--primary) 20%, transparent), transparent 70%);
+}
+
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--primary) 12%, transparent), transparent 70%);
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
+.spotlight {
+  transition: border-color 0.3s, transform 0.3s;
+}
+.spotlight:hover {
+  border-color: color-mix(in oklab, var(--primary) 45%, var(--border));
+}
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+.marquee {
+  animation: marquee 40s linear infinite;
+}
+.marquee:hover {
+  animation-play-state: paused;
+}
+
 /* No colour animations while switching light/dark */
 .theme-switching *,
 .theme-switching *::before,
@@ -197,6 +246,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee {
+    animation: none;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;

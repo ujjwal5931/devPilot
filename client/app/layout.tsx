@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, Instrument_Serif } from "next/font/google";
 
 import "./globals.css";
 import { CodeViewerProvider } from "@/components/code/code-viewer";
@@ -19,6 +19,13 @@ const plexMono = IBM_Plex_Mono({
   weight: ["400", "500"],
 });
 
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  variable: "--font-instrument-serif",
+  weight: "400",
+  style: ["normal", "italic"],
+});
+
 export const metadata: Metadata = {
   title: {
     default: "DevPilot · Ask questions about your code",
@@ -36,7 +43,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={cn("h-full antialiased", plexSans.variable, plexMono.variable)}
+      className={cn("h-full antialiased", plexSans.variable, plexMono.variable, instrumentSerif.variable)}
       suppressHydrationWarning
     >
       <head>
