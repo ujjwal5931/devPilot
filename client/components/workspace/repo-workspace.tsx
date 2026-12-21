@@ -6,6 +6,9 @@ import { BarChart3, BookOpenText, ExternalLink, GitBranch, History, MessageSquar
 
 import { IndexButton } from "@/components/dashboard/index-button";
 import { IndexingControls } from "@/components/dashboard/indexing-controls";
+import { IndexStatusBadge } from "@/components/dashboard/repo-status";
+import { LanguageIcon } from "@/components/icons/language-icon";
+import { PageIntro } from "@/components/layout/fx";
 import { AppShell } from "@/components/layout/app-shell";
 import { CodeMap } from "@/components/workspace/code-map";
 import { DocsWriter } from "@/components/workspace/docs-writer";
@@ -62,18 +65,43 @@ export function RepoWorkspace({ repoId }: { repoId: string }) {
 
       {repo && (
         <>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b px-4 py-2.5 text-xs text-muted-foreground md:px-6">
-            <span className="flex items-center gap-1"><GitBranch className="size-3" />{repo.defaultBranch}</span>
-            {ready && <span className="font-mono tabular-nums">{repo.filesProcessed.toLocaleString()} files · {repo.chunkCount.toLocaleString()} chunks</span>}
-            {repo.htmlUrl && (
-              <a href={repo.htmlUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:text-foreground">
-                <ExternalLink className="size-3" /> GitHub
-              </a>
-            )}
+          <div className="px-4 pt-8 pb-6 md:px-6 md:pt-10">
+            <PageIntro
+              eyebrow={
+                <span className="inline-flex items-center gap-2">
+                  <LanguageIcon language={repo.language} size="sm" className="rounded-md" />
+                  {repo.owner} · {repo.language ?? "Repository"}
+                </span>
+              }
+              title={repo.name}
+              description={repo.description ?? undefined}
+            />
+            <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <IndexStatusBadge status={repo.indexStatus} />
+              <span className="inline-flex items-center gap-1.5 rounded-full border bg-card/60 px-2.5 py-1">
+                <GitBranch className="size-3" />
+                {repo.defaultBranch}
+              </span>
+              {ready && (
+                <span className="rounded-full border bg-card/60 px-2.5 py-1 font-mono tabular-nums">
+                  {repo.filesProcessed.toLocaleString()} files · {repo.chunkCount.toLocaleString()} chunks
+                </span>
+              )}
+              {repo.htmlUrl && (
+                <a
+                  href={repo.htmlUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border bg-card/60 px-2.5 py-1 transition-colors hover:border-foreground hover:text-foreground"
+                >
+                  <ExternalLink className="size-3" /> GitHub
+                </a>
+              )}
+            </div>
           </div>
 
           {!ready ? (
-            <div className="mx-auto w-full max-w-lg space-y-4 p-8">
+            <div className="mx-4 max-w-lg space-y-4 rounded-2xl border bg-card p-6 md:mx-6">
               <p className="text-sm font-medium">Index {repo.name} to unlock insights, the code map and the docs writer.</p>
               {repo.indexStatus === "INDEXING" || repo.indexStatus === "PAUSED" ? (
                 <IndexingControls repo={repo} />
@@ -87,7 +115,7 @@ export function RepoWorkspace({ repoId }: { repoId: string }) {
               onValueChange={(value) => router.replace(value === "overview" ? pathname : `${pathname}?tab=${value}`)}
               className="flex-1 gap-0"
             >
-              <div className="border-b px-4 md:px-6">
+              <div className="header-line sticky top-14 z-10 bg-background/70 px-4 backdrop-blur-xl md:px-6">
                 <TabsList variant="line" className="h-11">
                   {TABS.map((t) => (
                     <TabsTrigger key={t.id} value={t.id} className="gap-1.5">

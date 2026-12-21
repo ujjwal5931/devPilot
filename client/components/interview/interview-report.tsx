@@ -77,12 +77,14 @@ export function InterviewReport({
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col gap-6 rounded-xl border bg-card p-6 sm:flex-row sm:items-center"
+        className="relative flex flex-col gap-6 overflow-hidden rounded-2xl border bg-card p-6 shadow-[0_30px_80px_-50px_var(--primary)] sm:flex-row sm:items-center sm:p-8"
       >
         <ScoreRing value={score} max={100} size={132} stroke={10} showLabel />
         <div className="min-w-0 flex-1 space-y-2">
           <p className={cn("text-sm font-medium", tone.text)}>{tone.label}</p>
-          <h1 className="text-2xl font-semibold tracking-tight">Your interview on {repo.name}</h1>
+          <h1 className="text-[clamp(1.6rem,3vw,2.3rem)] leading-[1.05] font-semibold tracking-[-0.03em]">
+            Your interview on <span className="font-display font-normal text-primary italic">{repo.name}.</span>
+          </h1>
           <p className="leading-relaxed text-muted-foreground">{interview.report?.summary}</p>
           <p className="text-xs text-muted-foreground capitalize">
             {interview.level} level · {interview.focus} · {interview.turns.length} questions
@@ -91,7 +93,7 @@ export function InterviewReport({
       </motion.section>
 
       <section className="space-y-3" aria-label="Score per question">
-        <h2 className="text-sm font-medium">Score per question</h2>
+        <h2 className="font-mono text-[11px] tracking-[0.16em] text-muted-foreground uppercase">Score per question</h2>
         <div className="space-y-2">
           {interview.turns.map((turn, i) => {
             const pct = ((turn.score ?? 0) / 10) * 100;
@@ -122,8 +124,8 @@ export function InterviewReport({
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-sm font-medium">Review your answers</h2>
-        <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+        <h2 className="font-mono text-[11px] tracking-[0.16em] text-muted-foreground uppercase">Review your answers</h2>
+        <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
           {interview.turns.map((turn) => {
             const expanded = open === turn.id;
             return (

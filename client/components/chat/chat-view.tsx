@@ -125,27 +125,28 @@ export function ChatView({ repoId }: { repoId: string }) {
             <Button
               variant="ghost"
               size="sm"
+              aria-label="Export chat as Markdown"
               onClick={() => downloadChatMarkdown(repo, sessions.find((s) => s.id === sessionId), messages)}
             >
               <Download data-icon="inline-start" />
-              Export
+              <span className="hidden sm:inline">Export</span>
             </Button>
           )}
           {ready && (
-            <Button variant="ghost" size="sm" render={<Link href={`/repo/${repo.id}`} />}>
+            <Button variant="ghost" size="sm" aria-label="Insights" render={<Link href={`/repo/${repo.id}`} />}>
               <LayoutDashboard data-icon="inline-start" />
               <span className="hidden lg:inline">Insights</span>
             </Button>
           )}
           {ready && (
-            <Button variant="outline" size="sm" render={<Link href={`/interview/${repo.id}`} />}>
+            <Button variant="outline" size="sm" aria-label="Interview me" render={<Link href={`/interview/${repo.id}`} />}>
               <Mic data-icon="inline-start" />
-              Interview me
+              <span className="hidden sm:inline">Interview me</span>
             </Button>
           )}
-          <Button variant="ghost" size="sm" render={<Link href="/dashboard" />}>
+          <Button variant="ghost" size="sm" aria-label="Back to repositories" render={<Link href="/dashboard" />}>
             <ArrowLeft data-icon="inline-start" />
-            Repositories
+            <span className="hidden sm:inline">Repositories</span>
           </Button>
         </>
       }

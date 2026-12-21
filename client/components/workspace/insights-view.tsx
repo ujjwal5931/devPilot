@@ -2,7 +2,10 @@
 
 import { FileCode2, FlaskConical, Layers, ScrollText } from "lucide-react";
 
+import { motion } from "motion/react";
+
 import { useCodeViewer } from "@/components/code/code-viewer";
+import { StatTile, spotlightMove } from "@/components/layout/fx";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useInsights } from "@/hooks/use-insights";
 import type { Repository } from "@/lib/api";
@@ -17,9 +20,9 @@ export function InsightsView({ repo }: { repo: Repository }) {
   if (isLoading) {
     return (
       <div className="grid gap-4 p-6 md:grid-cols-4">
-        {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-20 rounded-lg" />)}
-        <Skeleton className="h-64 rounded-lg md:col-span-2" />
-        <Skeleton className="h-64 rounded-lg md:col-span-2" />
+        {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-24 rounded-2xl" />)}
+        <Skeleton className="h-64 rounded-2xl md:col-span-2" />
+        <Skeleton className="h-64 rounded-2xl md:col-span-2" />
       </div>
     );
   }
@@ -33,19 +36,25 @@ export function InsightsView({ repo }: { repo: Repository }) {
 
   return (
     <div className="grid gap-4 p-4 md:p-6 lg:grid-cols-12">
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border lg:col-span-12 lg:grid-cols-4">
-        <Stat icon={FileCode2} label="Files indexed" value={data.files} />
-        <Stat icon={ScrollText} label="Lines of code" value={data.lines} />
-        <Stat icon={Layers} label="Searchable chunks" value={data.chunks} />
-        <Stat icon={FlaskConical} label="Test files" value={data.testFiles} hint={data.files ? `${Math.round((data.testFiles / data.files) * 100)}% of files` : undefined} />
+      <dl className="grid grid-cols-2 gap-3 lg:col-span-12 lg:grid-cols-4">
+        <StatTile icon={FileCode2} label="Files indexed" value={data.files} />
+        <StatTile icon={ScrollText} label="Lines of code" value={data.lines} tone="violet" delay={0.05} />
+        <StatTile icon={Layers} label="Searchable chunks" value={data.chunks} delay={0.1} />
+        <StatTile icon={FlaskConical} label="Test files" value={data.testFiles} tone="warning" delay={0.15} hint={data.files ? `${Math.round((data.testFiles / data.files) * 100)}% of files` : undefined} />
       </dl>
 
-      <section className="rounded-lg border bg-card p-5 lg:col-span-7">
+      <section onPointerMove={spotlightMove} className="spotlight relative overflow-hidden rounded-2xl border bg-card p-5 lg:col-span-7">
         <h2 className="text-sm font-semibold">Languages</h2>
         <p className="text-xs text-muted-foreground">Share of lines in the indexed files</p>
         <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-muted" aria-hidden>
           {topLanguages.map((l, i) => (
-            <span key={l.name} className={cn("h-full", LANGUAGE_COLORS[i])} style={{ width: `${l.percent}%` }} />
+            <motion.span
+              key={l.name}
+              className={cn("h-full", LANGUAGE_COLORS[i])}
+              initial={{ width: 0 }}
+              animate={{ width: `${l.percent}%` }}
+              transition={{ duration: 0.9, delay: 0.2 + i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+            />
           ))}
           {otherPercent > 0.5 && <span className="h-full bg-muted-foreground/40" style={{ width: `${otherPercent}%` }} />}
         </div>
@@ -64,7 +73,7 @@ export function InsightsView({ repo }: { repo: Repository }) {
         </ul>
       </section>
 
-      <section className="rounded-lg border bg-card p-5 lg:col-span-5">
+      <section onPointerMove={spotlightMove} className="spotlight relative overflow-hidden rounded-2xl border bg-card p-5 lg:col-span-5">
         <h2 className="text-sm font-semibold">Tech stack</h2>
         <p className="text-xs text-muted-foreground">Detected from build and package files</p>
         {data.stack.length ? (
@@ -80,7 +89,7 @@ export function InsightsView({ repo }: { repo: Repository }) {
         )}
       </section>
 
-      <section className="rounded-lg border bg-card p-5 lg:col-span-6">
+      <section onPointerMove={spotlightMove} className="spotlight relative overflow-hidden rounded-2xl border bg-card p-5 lg:col-span-6">
         <h2 className="text-sm font-semibold">Top-level folders</h2>
         <ul className="mt-4 space-y-2.5">
           {data.folders.map((f) => (
@@ -92,14 +101,19 @@ export function InsightsView({ repo }: { repo: Repository }) {
                 </span>
               </div>
               <div className="mt-1 h-1 rounded-full bg-muted">
-                <div className="h-full rounded-full bg-violet" style={{ width: `${(f.lines / maxFolderLines) * 100}%` }} />
+                <motion.div
+                  className="h-full rounded-full bg-violet"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${(f.lines / maxFolderLines) * 100}%` }}
+                  transition={{ duration: 0.9, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                />
               </div>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="rounded-lg border bg-card p-5 lg:col-span-6">
+      <section onPointerMove={spotlightMove} className="spotlight relative overflow-hidden rounded-2xl border bg-card p-5 lg:col-span-6">
         <h2 className="text-sm font-semibold">Largest files</h2>
         <p className="text-xs text-muted-foreground">Open one to read it</p>
         <ul className="mt-3 divide-y">
@@ -125,25 +139,3 @@ export function InsightsView({ repo }: { repo: Repository }) {
   );
 }
 
-function Stat({
-  icon: Icon,
-  label,
-  value,
-  hint,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  value: number;
-  hint?: string;
-}) {
-  return (
-    <div className="bg-card p-4">
-      <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Icon className="size-3.5" />
-        {label}
-      </dt>
-      <dd className="mt-1 font-mono text-2xl font-medium tabular-nums">{value.toLocaleString()}</dd>
-      {hint && <dd className="text-[11px] text-muted-foreground">{hint}</dd>}
-    </div>
-  );
-}

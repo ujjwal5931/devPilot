@@ -127,7 +127,7 @@ export function ChatSidebar({
   const [tab, setTab] = useState<Tab>("chats");
 
   return (
-    <aside className="flex max-h-[45vh] w-full flex-col border-b bg-card md:max-h-none md:w-72 md:border-r md:border-b-0">
+    <aside className="flex max-h-[45vh] w-full flex-col border-b bg-card/50 backdrop-blur md:max-h-none md:w-72 md:border-r md:border-b-0">
       <div className="space-y-3 border-b p-3">
         <div className="flex items-center justify-between gap-2 px-1">
           <IndexStatusBadge status={repo.indexStatus} />
@@ -183,8 +183,8 @@ export function ChatSidebar({
                 <div
                   key={session.id}
                   className={cn(
-                    "group/session flex items-center rounded-md transition-colors hover:bg-muted",
-                    active && "bg-muted"
+                    "group/session relative flex items-center rounded-lg transition-colors hover:bg-muted",
+                    active && "bg-primary/10 before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-primary"
                   )}
                 >
                   <button

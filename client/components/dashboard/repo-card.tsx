@@ -8,6 +8,7 @@ import { IndexButton } from "@/components/dashboard/index-button";
 import { IndexErrorAlert } from "@/components/dashboard/index-error-alert";
 import { IndexingControls } from "@/components/dashboard/indexing-controls";
 import { IndexStatusBadge, languageColor } from "@/components/dashboard/repo-status";
+import { spotlightMove } from "@/components/layout/fx";
 import { Button } from "@/components/ui/button";
 import type { Repository } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -41,8 +42,19 @@ export function RepoCard({ repo, index = 0 }: { repo: Repository; index?: number
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2, delay: Math.min(index, 10) * 0.03 }}
-      className="group grid gap-3 px-4 py-4 transition-colors hover:bg-muted/30 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6 sm:px-5"
+      onPointerMove={spotlightMove}
+      className="spotlight group relative grid gap-3 overflow-hidden rounded-2xl border bg-card py-4 pr-4 pl-5 transition-[border-color,box-shadow] hover:shadow-[0_18px_50px_-30px_var(--primary)] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6 sm:pr-5 sm:pl-6"
     >
+      <span
+        aria-hidden
+        className={cn(
+          "absolute inset-y-3 left-0 w-[3px] rounded-r-full",
+          isReady && "bg-primary",
+          (isIndexing || isPaused) && "bg-warning",
+          isFailed && "bg-destructive",
+          repo.indexStatus === "PENDING" && "bg-border"
+        )}
+      />
       <div className="min-w-0 space-y-1.5">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <a
@@ -51,7 +63,7 @@ export function RepoCard({ repo, index = 0 }: { repo: Repository; index?: number
               e.preventDefault();
               router.push(href);
             }}
-            className="min-w-0 truncate font-medium hover:underline"
+            className="min-w-0 truncate text-[15px] font-medium transition-colors hover:text-primary"
           >
             <span className="text-muted-foreground">{repo.owner}/</span>
             {repo.name}

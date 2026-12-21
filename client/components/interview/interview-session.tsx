@@ -99,7 +99,7 @@ function FeedbackCard({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-      className="space-y-5 rounded-xl border bg-card p-5 sm:p-6"
+      className="space-y-5 rounded-2xl border bg-card p-5 sm:p-6"
       aria-live="polite"
     >
       <div className="flex items-start gap-5">
@@ -152,7 +152,7 @@ function FeedbackCard({
       </div>
 
       {feedback?.idealAnswer && (
-        <div className="rounded-lg border bg-background">
+        <div className="rounded-xl border bg-background">
           <button
             type="button"
             onClick={() => setShowIdeal((v) => !v)}
@@ -196,7 +196,7 @@ function Reviewing() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="flex items-center gap-3 rounded-xl border bg-card p-5"
+      className="flex items-center gap-3 rounded-2xl border bg-card p-5"
     >
       <span className="flex gap-1" aria-hidden>
         {[0, 1, 2].map((i) => (
@@ -321,7 +321,8 @@ export function InterviewSession({
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="space-y-5"
           >
-            <div className="space-y-4 rounded-xl border bg-card p-5 sm:p-6">
+            <div className="relative space-y-4 overflow-hidden rounded-2xl border bg-card p-5 shadow-[0_30px_80px_-50px_var(--primary)] sm:p-7">
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
               <div className="flex items-center gap-3">
                 <DevPilotIcon className="size-8 rounded-md" aria-hidden />
                 <div className="min-w-0 flex-1">
@@ -337,7 +338,7 @@ export function InterviewSession({
                   </Button>
                 )}
               </div>
-              <p className="text-lg leading-relaxed font-medium text-balance sm:text-xl">
+              <p className="text-xl leading-snug font-medium tracking-[-0.01em] text-balance sm:text-2xl">
                 <Typewriter text={openTurn.question} />
               </p>
               {openTurn.sources.length > 0 && (
@@ -352,7 +353,7 @@ export function InterviewSession({
                 <motion.div key="answer" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-2">
                   <div
                     className={cn(
-                      "rounded-xl border bg-card shadow-xs transition-colors focus-within:border-primary/50",
+                      "rounded-2xl border bg-card shadow-xs transition-[border-color,box-shadow] duration-300 focus-within:border-primary/60 focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--primary)_14%,transparent)]",
                       dictation.listening && "border-primary"
                     )}
                   >
