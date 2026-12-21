@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { ArrowRight, BriefcaseBusiness, GraduationCap, Rocket, Trash2 } from "lucide-react";
 
 import { scoreTone } from "@/components/interview/score-ring";
+import { PageIntro, spotlightMove } from "@/components/layout/fx";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
@@ -44,16 +45,15 @@ export function InterviewSetup({ repo, onOpen }: { repo: Repository; onOpen: (id
         transition={{ duration: 0.25 }}
         className="space-y-7"
       >
-        <div className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight">Practise explaining {repo.name}</h1>
-          <p className="max-w-prose leading-relaxed text-muted-foreground">
-            An AI interviewer reads your code and asks the questions a real interviewer would ask about a
-            project on your resume. Every answer gets a score out of 10 and feedback grounded in your code.
-          </p>
-        </div>
+        <PageIntro
+          eyebrow="Interview mode"
+          title="Practise explaining"
+          accent={`${repo.name}.`}
+          description="An AI interviewer reads your code and asks the questions a real interviewer would ask about a project on your resume. Every answer gets a score out of 10 and feedback grounded in your code."
+        />
 
         <fieldset className="space-y-3">
-          <legend className="text-sm font-medium">Interview level</legend>
+          <legend className="font-mono text-[11px] tracking-[0.16em] text-muted-foreground uppercase">Interview level</legend>
           <div role="radiogroup" className="grid gap-2 sm:grid-cols-3">
             {levels.map((item) => {
               const active = level === item.value;
@@ -64,20 +64,23 @@ export function InterviewSetup({ repo, onOpen }: { repo: Repository; onOpen: (id
                   role="radio"
                   aria-checked={active}
                   onClick={() => setLevel(item.value)}
+                  onPointerMove={spotlightMove}
                   className={cn(
-                    "relative flex flex-col gap-1.5 rounded-lg border bg-card p-3.5 text-left transition-colors",
-                    active ? "border-primary" : "hover:border-foreground/20"
+                    "spotlight relative flex flex-col gap-2 overflow-hidden rounded-2xl border bg-card p-4 text-left transition-[border-color,transform] hover:-translate-y-0.5",
+                    active ? "border-primary!" : ""
                   )}
                 >
                   {active && (
                     <motion.span
                       layoutId="level-highlight"
-                      className="absolute inset-0 rounded-lg bg-accent-soft"
+                      className="absolute inset-0 rounded-2xl bg-accent-soft"
                       transition={{ type: "spring", stiffness: 500, damping: 40 }}
                     />
                   )}
                   <span className="relative flex items-center gap-2 font-medium">
-                    <item.icon className="size-4 text-primary" />
+                    <span className="inline-flex size-8 items-center justify-center rounded-lg bg-primary/12 text-primary">
+                      <item.icon className="size-4" />
+                    </span>
                     {item.title}
                   </span>
                   <span className="relative block text-xs leading-relaxed text-muted-foreground">{item.body}</span>
@@ -88,7 +91,7 @@ export function InterviewSetup({ repo, onOpen }: { repo: Repository; onOpen: (id
         </fieldset>
 
         <fieldset className="space-y-3">
-          <legend className="text-sm font-medium">Focus</legend>
+          <legend className="font-mono text-[11px] tracking-[0.16em] text-muted-foreground uppercase">Focus</legend>
           <div className="flex flex-wrap gap-2">
             {focuses.map((item) => (
               <button
@@ -97,7 +100,7 @@ export function InterviewSetup({ repo, onOpen }: { repo: Repository; onOpen: (id
                 aria-pressed={focus === item.value}
                 onClick={() => setFocus(item.value)}
                 className={cn(
-                  "rounded-full border px-3.5 py-1.5 text-sm transition-colors",
+                  "rounded-full border px-4 py-1.5 text-sm transition-colors",
                   focus === item.value ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-foreground/20"
                 )}
               >
@@ -108,7 +111,7 @@ export function InterviewSetup({ repo, onOpen }: { repo: Repository; onOpen: (id
         </fieldset>
 
         <fieldset className="space-y-3">
-          <legend className="text-sm font-medium">Questions</legend>
+          <legend className="font-mono text-[11px] tracking-[0.16em] text-muted-foreground uppercase">Questions</legend>
           <div className="flex gap-2">
             {counts.map((n) => (
               <button
@@ -117,7 +120,7 @@ export function InterviewSetup({ repo, onOpen }: { repo: Repository; onOpen: (id
                 aria-pressed={questions === n}
                 onClick={() => setQuestions(n)}
                 className={cn(
-                  "rounded-md border px-3.5 py-2 text-sm whitespace-nowrap tabular-nums transition-colors",
+                  "rounded-xl border px-3.5 py-2 text-sm whitespace-nowrap tabular-nums transition-colors",
                   questions === n ? "border-primary bg-accent-soft font-medium" : "bg-card hover:border-foreground/20"
                 )}
               >
@@ -129,7 +132,7 @@ export function InterviewSetup({ repo, onOpen }: { repo: Repository; onOpen: (id
 
         <Button
           size="lg"
-          className="h-11 px-5"
+          className="h-12 rounded-full px-6 text-[15px] shadow-[0_12px_40px_-14px_var(--primary)] transition-transform hover:-translate-y-0.5"
           disabled={start.isPending}
           onClick={() => start.mutate({ level, focus, questions }, { onSuccess: (interview) => onOpen(interview.id) })}
         >
@@ -139,11 +142,11 @@ export function InterviewSetup({ repo, onOpen }: { repo: Repository; onOpen: (id
         </Button>
       </motion.section>
 
-      <aside className="space-y-3">
-        <h2 className="text-sm font-medium">Past interviews</h2>
-        {history.isLoading && Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-16 rounded-lg" />)}
+      <aside className="space-y-3 lg:pt-8">
+        <h2 className="font-mono text-[11px] tracking-[0.16em] text-muted-foreground uppercase">Past interviews</h2>
+        {history.isLoading && Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-16 rounded-2xl" />)}
         {history.isSuccess && history.data.length === 0 && (
-          <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+          <p className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
             Your interviews and scores for this repository will appear here.
           </p>
         )}
@@ -157,7 +160,8 @@ export function InterviewSetup({ repo, onOpen }: { repo: Repository; onOpen: (id
                 initial={{ opacity: 0, x: 8 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: index * 0.05 }}
-                className="group flex items-center gap-3 rounded-lg border bg-card p-3"
+                onPointerMove={spotlightMove}
+                className="spotlight group relative flex items-center gap-3 overflow-hidden rounded-2xl border bg-card p-3.5"
               >
                 <button type="button" onClick={() => onOpen(item.id)} className="min-w-0 flex-1 text-left">
                   <p className="text-sm font-medium capitalize">

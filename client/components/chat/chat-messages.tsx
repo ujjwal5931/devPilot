@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, CornerDownRight, RefreshCw } from "lucide-react";
+import { ArrowUpRight, Check, Copy, CornerDownRight, RefreshCw } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 
@@ -116,7 +116,7 @@ function LanguageBreakdown({ files }: { files: IndexedFile[] }) {
   const chunks = files.reduce((sum, f) => sum + f.chunks, 0);
 
   return (
-    <div className="space-y-2 rounded-lg border bg-card p-4">
+    <div className="space-y-2 rounded-2xl border bg-card p-4">
       <p className="text-sm">
         <span className="font-medium">{files.length.toLocaleString()} files</span>
         <span className="text-muted-foreground"> indexed as {chunks.toLocaleString()} searchable chunks</span>
@@ -182,8 +182,11 @@ export function ChatMessages({
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-7 px-4 py-8">
         {empty && (
           <div className="space-y-5 pt-6">
-            <div className="space-y-1.5">
-              <h2 className="text-xl font-semibold tracking-tight">Ask about {repo.name}</h2>
+            <div className="space-y-3">
+              <p className="font-mono text-[11px] tracking-[0.18em] text-primary uppercase">New chat</p>
+              <h2 className="text-[clamp(1.7rem,3vw,2.4rem)] leading-[1.05] font-semibold tracking-[-0.03em]">
+                Ask anything about <span className="font-display font-normal text-primary italic">{repo.name}.</span>
+              </h2>
               <p className="text-sm text-muted-foreground">
                 Answers are based on the indexed code and link to the files they used. To ask about one
                 file, open the Files tab.
@@ -199,9 +202,10 @@ export function ChatMessages({
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.05 * i }}
                   onClick={() => onAsk(question)}
-                  className="rounded-lg border bg-card px-3.5 py-3 text-left text-sm transition-colors hover:border-primary/40 hover:bg-accent-soft"
+                  className="group flex items-start justify-between gap-3 rounded-2xl border bg-card px-4 py-3.5 text-left text-sm transition-[border-color,background-color,transform] hover:-translate-y-0.5 hover:border-primary/40 hover:bg-accent-soft"
                 >
                   {question}
+                  <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
                 </motion.button>
               ))}
             </div>
@@ -217,7 +221,7 @@ export function ChatMessages({
               transition={{ duration: 0.2 }}
               className="flex justify-end"
             >
-              <p className="max-w-[85%] rounded-lg bg-secondary px-3.5 py-2.5 text-sm whitespace-pre-wrap">
+              <p className="max-w-[85%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-sm whitespace-pre-wrap text-primary-foreground shadow-[0_10px_30px_-18px_var(--primary)]">
                 {message.content}
               </p>
             </motion.div>
@@ -241,7 +245,7 @@ export function ChatMessages({
                   <button
                     type="button"
                     onClick={() => onAsk(question)}
-                    className="inline-flex items-start gap-2 rounded-md border bg-card px-3 py-1.5 text-left text-sm transition-colors hover:border-primary/40 hover:bg-accent-soft"
+                    className="inline-flex items-start gap-2 rounded-full border bg-card px-3.5 py-1.5 text-left text-sm transition-colors hover:border-primary/40 hover:bg-accent-soft"
                   >
                     <CornerDownRight className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
                     {question}

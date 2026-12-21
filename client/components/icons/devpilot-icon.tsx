@@ -1,4 +1,4 @@
-import type { SVGProps } from "react";
+import { useId, type SVGProps } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -6,12 +6,17 @@ type DevPilotIconProps = SVGProps<SVGSVGElement> & {
   variant?: "color" | "mono";
 };
 
-export function DevPilotIcon({
-  className,
-  variant = "color",
-  ...props
-}: DevPilotIconProps) {
+/**
+ * The DevPilot mark: a navigation pointer (the "pilot") on a dark cockpit tile,
+ * with a dotted route back to a node, like a search hopping through a code graph.
+ * The same drawing lives in app/icon.svg for browser tabs.
+ */
+export function DevPilotIcon({ className, variant = "color", ...props }: DevPilotIconProps) {
+  const id = useId().replace(/:/g, "");
   const mono = variant === "mono";
+  const tile = mono ? "currentColor" : `url(#${id}-tile)`;
+  const arrow = mono ? "var(--background)" : `url(#${id}-arrow)`;
+  const node = mono ? "var(--background)" : "#9B8AFB";
 
   return (
     <svg
@@ -22,69 +27,49 @@ export function DevPilotIcon({
       className={cn("shrink-0", className)}
       {...props}
     >
-      <rect
-        width="64"
-        height="64"
-        rx="15"
-        fill={mono ? "currentColor" : "#0D9488"}
-      />
+      {!mono && (
+        <defs>
+          <linearGradient id={`${id}-tile`} x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#13234A" />
+            <stop offset="1" stopColor="#070C18" />
+          </linearGradient>
+          <linearGradient id={`${id}-arrow`} x1="18" y1="47" x2="47" y2="17" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#0E8F7E" />
+            <stop offset="1" stopColor="#5EEAD4" />
+          </linearGradient>
+        </defs>
+      )}
+      <rect width="64" height="64" rx="16" fill={tile} />
+      {!mono && (
+        <rect x="1" y="1" width="62" height="62" rx="15" stroke="#2DD4BF" strokeOpacity=".28" strokeWidth="2" />
+      )}
       <path
-        d="M22 30l7 7-7 7"
-        stroke={mono ? "var(--background)" : "#FFFFFF"}
-        strokeWidth="3.25"
+        d="M20.5 43.5 L28.5 35.5"
+        stroke={node}
+        strokeWidth="2.6"
         strokeLinecap="round"
+        strokeDasharray="0.1 4.4"
+      />
+      <circle cx="16.5" cy="47.5" r="3.4" fill={node} />
+      <path
+        d="M47.5 16.5 L19.5 29 Q17.8 29.9 19.6 30.6 L30.6 33.4 L33.4 44.4 Q34.1 46.2 35 44.5 Z"
+        fill={arrow}
+        stroke={arrow}
+        strokeWidth="2.4"
         strokeLinejoin="round"
-      />
-      <path
-        d="M33 44h15"
-        stroke={mono ? "var(--background)" : "#FFFFFF"}
-        strokeWidth="3.25"
-        strokeLinecap="round"
-      />
-      <rect
-        x="47"
-        y="42.25"
-        width="3"
-        height="3.5"
-        rx="0.75"
-        fill={mono ? "var(--background)" : "#FFFFFF"}
       />
     </svg>
   );
 }
 
-export function DevPilotLogo({
-  className,
-  ...props
-}: SVGProps<SVGSVGElement>) {
+/** Mark plus the "DevPilot" wordmark, for places that need the full logo as one image. */
+export function DevPilotLogo({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
-    <svg
-      viewBox="0 0 220 64"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      className={cn("shrink-0", className)}
-      {...props}
-    >
-      <rect width="64" height="64" rx="15" fill="#0D9488" />
-      <path
-        d="M22 30l7 7-7 7"
-        stroke="#FFFFFF"
-        strokeWidth="3.25"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M33 44h15"
-        stroke="#FFFFFF"
-        strokeWidth="3.25"
-        strokeLinecap="round"
-      />
-      <rect x="47" y="42.25" width="3" height="3.5" rx="0.75" fill="#FFFFFF" />
-      <path
-        fill="currentColor"
-        d="M80 44.5V19.5h8.4c5.2 0 8.6 2.7 8.6 7.2 0 3.1-1.6 5.4-4.2 6.4l5.1 11.4h-5.9l-4.6-10.4h-2.4v10.4H80zm5.2-14.6h2.8c2.5 0 3.9-1.2 3.9-3.3s-1.4-3.2-3.9-3.2h-2.8v6.5zM108.2 44.9c-6.1 0-10.1-4.2-10.1-10.6s4-10.6 10.1-10.6 10.1 4.2 10.1 10.6-4 10.6-10.1 10.6zm0-4.5c3.1 0 4.9-2.3 4.9-6.1s-1.8-6.1-4.9-6.1-4.9 2.3-4.9 6.1 1.8 6.1 4.9 6.1zM131.6 44.5V19.5h5.2v25h-5.2zM145.8 44.5l8.7-25h5.7l8.7 25h-5.6l-1.5-4.6h-9.1l-1.5 4.6h-5.4zm10.1-15.9-3.1 9.6h6.2l-3.1-9.6zM176.8 44.9c-6.1 0-10.1-4.2-10.1-10.6s4-10.6 10.1-10.6c3.6 0 6.4 1.5 7.9 4.1l-4.4 2.5c-.7-1.3-1.9-2-3.5-2-2.8 0-4.7 2.2-4.7 6s1.9 6 4.7 6c1.6 0 2.8-.7 3.5-2l4.4 2.5c-1.5 2.6-4.3 4.1-7.9 4.1zM199.8 44.5V19.5h8.4c5.2 0 8.6 2.7 8.6 7.2 0 3.1-1.6 5.4-4.2 6.4l5.1 11.4h-5.9l-4.6-10.4h-2.4v10.4h-5.2zm5.2-14.6h2.8c2.5 0 3.9-1.2 3.9-3.3s-1.4-3.2-3.9-3.2h-2.8v6.5z"
-      />
-    </svg>
+    <span className={cn("inline-flex items-center gap-2.5", className)}>
+      <DevPilotIcon className="size-8 rounded-[10px]" {...props} />
+      <span className="text-lg leading-none font-semibold tracking-tight">
+        Dev<span className="text-primary">Pilot</span>
+      </span>
+    </span>
   );
 }

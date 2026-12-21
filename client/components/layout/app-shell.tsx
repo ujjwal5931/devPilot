@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut, Settings } from "lucide-react";
+import { motion } from "motion/react";
 
 import { DevPilotIcon } from "@/components/icons/devpilot-icon";
 import { AiSwitcher } from "@/components/ai/ai-switcher";
@@ -72,10 +73,10 @@ export function AppShell({
                 render={<Link href="/dashboard" />}
                 tooltip="DevPilot"
               >
-                <DevPilotIcon className="size-8! rounded-md" />
+                <DevPilotIcon className="size-8! rounded-[10px] shadow-[0_6px_20px_-8px_var(--primary)]" />
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-semibold">DevPilot</span>
-                  <span className="truncate text-xs text-muted-foreground">
+                  <span className="truncate font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
                     Ask your code
                   </span>
                 </div>
@@ -90,7 +91,7 @@ export function AppShell({
           </div>
           {dashboardNavGroups.map((group) => (
             <SidebarGroup key={group.label}>
-              <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+              <SidebarGroupLabel className="font-mono text-[10px] tracking-[0.16em] uppercase">{group.label}</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {group.items.map((item) => (
@@ -102,6 +103,7 @@ export function AppShell({
                           item.exact
                         )}
                         tooltip={item.title}
+                        className="relative transition-colors data-active:bg-primary/10 data-active:text-foreground data-active:[&_svg]:text-primary data-active:before:absolute data-active:before:inset-y-1.5 data-active:before:left-0 data-active:before:w-0.5 data-active:before:rounded-full data-active:before:bg-primary"
                         render={<Link href={item.href} />}
                       >
                         <item.icon />
@@ -183,9 +185,10 @@ export function AppShell({
         </SidebarFooter>
       </Sidebar>
 
-      <SidebarInset>
+      <SidebarInset className="relative isolate">
+        <div aria-hidden className="app-backdrop pointer-events-none absolute inset-x-0 top-0 -z-10 h-80 md:rounded-t-xl" />
         {!hideHeader && (
-          <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur">
+          <header className="header-line sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 bg-background/70 px-4 backdrop-blur-xl md:rounded-t-xl">
             <SidebarTrigger className="-ml-1" />
             <Separator orientation="vertical" className="mr-2 h-4" />
             <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
@@ -209,7 +212,15 @@ export function AppShell({
             </div>
           </header>
         )}
-        <div className="flex flex-1 flex-col">{children}</div>
+        <motion.div
+          key={pathname}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-1 flex-col"
+        >
+          {children}
+        </motion.div>
       </SidebarInset>
       <CommandPalette />
     </SidebarProvider>
@@ -224,8 +235,10 @@ export function BrandMark({ className }: { className?: string }) {
         className
       )}
     >
-      <DevPilotIcon className="size-7 rounded-md" />
-      <span className="text-[1.05rem] leading-none">DevPilot</span>
+      <DevPilotIcon className="size-7 rounded-[9px] shadow-[0_6px_20px_-8px_var(--primary)]" />
+      <span className="text-[1.05rem] leading-none">
+        Dev<span className="text-primary">Pilot</span>
+      </span>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { useTheme } from "@/components/providers/theme-provider";
 
 import { GitHubIcon } from "@/components/icons/github-icon";
 import { AiPanel } from "@/components/ai/ai-switcher";
+import { PageIntro } from "@/components/layout/fx";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,14 @@ export function SettingsDashboard() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-4 md:p-6">
-      <Card id="ai" className="gap-0 overflow-hidden py-0">
+      <PageIntro
+        className="pt-4 pb-2 md:pt-6"
+        eyebrow="Account"
+        title="Settings,"
+        accent="your way."
+        description="Choose who answers your questions, which model indexes your code, and how DevPilot looks."
+      />
+      <Card id="ai" className="scroll-mt-20 gap-0 overflow-hidden py-0">
         <AiPanel />
       </Card>
 

@@ -2,16 +2,19 @@
 
 import { useMemo, useState } from "react";
 import { AnimatePresence } from "motion/react";
-import { FolderGit2, RefreshCw } from "lucide-react";
+import { Activity, FolderGit2, Layers, MessageSquare, RefreshCw } from "lucide-react";
 
 import { DashboardHeader, type FilterStatus } from "@/components/dashboard/dashboard-header";
 import { RepoCard } from "@/components/dashboard/repo-card";
+import { PageIntro, StatTile } from "@/components/layout/fx";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useCurrentUser } from "@/hooks/use-auth";
 import { useRefreshRepos, useRepos } from "@/hooks/use-repos";
 
 export function RepoDashboard() {
   const reposQuery = useRepos();
+  const { data: user } = useCurrentUser();
   const refresh = useRefreshRepos();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<FilterStatus>("ALL");
@@ -43,6 +46,11 @@ export function RepoDashboard() {
   }, [repos, search, status]);
 
   const isSyncing = refresh.isPending;
+  const chunksIndexed = useMemo(
+    () => repos.reduce((sum, r) => sum + (r.indexStatus === "READY" ? r.chunkCount : 0), 0),
+    [repos]
+  );
+  const firstName = user?.displayName?.split(" ")[0];
 
   return (
     <div className="flex min-h-full flex-col">
@@ -57,15 +65,31 @@ export function RepoDashboard() {
       />
 
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 p-4 md:p-6">
+        <PageIntro
+          className="pt-4 pb-2 md:pt-8"
+          eyebrow={user ? `Workspace · @${user.githubUsername}` : "Workspace"}
+          title={firstName ? `Hi ${firstName}.` : "Your repositories."}
+          accent="Pick one and ask away."
+          description="Index a repository once, then chat with it, explore its code map, or let DevPilot interview you about it."
+        />
+
+        {reposQuery.isSuccess && repos.length > 0 && (
+          <dl className="grid grid-cols-2 gap-3 pb-2 lg:grid-cols-4">
+            <StatTile icon={FolderGit2} label="Repositories" value={counts.ALL} tone="muted" />
+            <StatTile icon={MessageSquare} label="Ready to chat" value={counts.READY} delay={0.05} />
+            <StatTile icon={Activity} label="In progress" value={counts.INDEXING + counts.PAUSED} tone="warning" delay={0.1} />
+            <StatTile icon={Layers} label="Chunks indexed" value={chunksIndexed} tone="violet" delay={0.15} />
+          </dl>
+        )}
         {counts.READY === 0 && reposQuery.isSuccess && repos.length > 0 && (
-          <p className="rounded-lg border bg-accent-soft px-4 py-3 text-sm">
+          <p className="rounded-2xl border border-primary/25 bg-accent-soft px-4 py-3 text-sm">
             Index a repository to start asking questions about it. Indexing runs on your machine, so
             there is no daily limit; you can pause or cancel it at any time.
           </p>
         )}
 
         {reposQuery.isLoading && (
-          <div className="overflow-hidden rounded-lg border bg-card">
+          <div className="overflow-hidden rounded-2xl border bg-card">
             {Array.from({ length: 5 }).map((_, i) => (
               <div key={i} className="space-y-2 border-b px-5 py-4 last:border-b-0">
                 <Skeleton className="h-4 w-64" />
@@ -76,7 +100,7 @@ export function RepoDashboard() {
         )}
 
         {reposQuery.isError && repos.length > 0 && (
-          <div role="status" className="flex items-center justify-between gap-3 rounded-lg border bg-card px-4 py-2.5 text-sm">
+          <div role="status" className="flex items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-2.5 text-sm">
             <span className="text-muted-foreground">
               Couldn&apos;t refresh the list: {(reposQuery.error as Error).message}
             </span>
@@ -87,7 +111,7 @@ export function RepoDashboard() {
         )}
 
         {reposQuery.isError && repos.length === 0 && (
-          <div className="flex flex-col items-start gap-3 rounded-lg border bg-card p-6">
+          <div className="flex flex-col items-start gap-3 rounded-2xl border bg-card p-6">
             <p className="font-medium">Repositories could not be loaded</p>
             <p className="text-sm text-muted-foreground">{(reposQuery.error as Error).message}</p>
             <Button size="sm" onClick={() => void reposQuery.refetch()}>
@@ -97,7 +121,7 @@ export function RepoDashboard() {
         )}
 
         {reposQuery.isSuccess && repos.length === 0 && (
-          <div className="flex flex-col items-center gap-3 rounded-lg border bg-card px-6 py-14 text-center">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border bg-card px-6 py-14 text-center">
             <FolderGit2 className="size-6 text-muted-foreground" />
             <p className="font-medium">No repositories found on your GitHub account</p>
             <p className="max-w-sm text-sm text-muted-foreground">
@@ -111,7 +135,7 @@ export function RepoDashboard() {
         )}
 
         {reposQuery.isSuccess && repos.length > 0 && filtered.length === 0 && (
-          <div className="rounded-lg border bg-card px-6 py-10 text-center text-sm text-muted-foreground">
+          <div className="rounded-2xl border bg-card px-6 py-10 text-center text-sm text-muted-foreground">
             No repositories match these filters.{" "}
             <button
               type="button"
@@ -127,7 +151,7 @@ export function RepoDashboard() {
         )}
 
         {filtered.length > 0 && (
-          <ul className="divide-y overflow-hidden rounded-lg border bg-card">
+          <ul className="grid gap-3">
             <AnimatePresence initial={true} mode="popLayout">
               {filtered.map((repo, index) => (
                 <RepoCard key={repo.id} repo={repo} index={index} />

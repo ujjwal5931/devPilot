@@ -46,9 +46,9 @@ export function ChatComposer({
   }
 
   return (
-    <div className="border-t bg-background p-4">
+    <div className="bg-gradient-to-t from-background via-background/95 to-transparent p-4 pt-6">
       <div className="mx-auto max-w-3xl space-y-2">
-        <div className="rounded-lg border bg-card p-1.5 shadow-xs focus-within:border-primary/50">
+        <div className="rounded-2xl border bg-card p-1.5 shadow-[0_18px_50px_-30px_rgb(0_0_0/0.6)] transition-[border-color,box-shadow] duration-300 focus-within:border-primary/60 focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--primary)_14%,transparent),0_18px_50px_-30px_var(--primary)]">
           {scopeFile && (
             <div className="flex items-center gap-1.5 px-2 pt-1 pb-0.5 text-xs text-muted-foreground">
               <FileCode2 className="size-3.5" />
@@ -88,6 +88,7 @@ export function ChatComposer({
             ) : (
               <Button
                 size="icon-lg"
+                className="rounded-xl transition-transform active:scale-95"
                 disabled={disabled || !value.trim()}
                 onClick={() => void submit()}
                 aria-label="Send message"
