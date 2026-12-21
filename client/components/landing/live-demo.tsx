@@ -157,7 +157,7 @@ function Scene({ scene, onDone }: { scene: ChatScene | InterviewScene; onDone: (
                     className={cn("flex whitespace-pre", i === 0 && "bg-primary/10 shadow-[inset_3px_0_0_var(--primary)]")}
                   >
                     <span className="w-9 shrink-0 pr-3 text-right text-muted-foreground/70 select-none">{line.n}</span>
-                    <span className="truncate">{line.text}</span>
+                    <span className="overflow-hidden pr-3 text-ellipsis">{line.text}</span>
                   </motion.div>
                 ))}
               </motion.div>

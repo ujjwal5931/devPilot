@@ -1,152 +1,129 @@
-import Link from "next/link";
-import { BarChart3, BookOpenText, Gauge, Waypoints } from "lucide-react";
-
 import { GitHubIcon } from "@/components/icons/github-icon";
-import { LiveDemo } from "@/components/landing/live-demo";
+import { LanguageIcon } from "@/components/icons/language-icon";
+import { FeatureBento } from "@/components/landing/feature-bento";
+import { Hero } from "@/components/landing/hero";
+import { InterviewPreview } from "@/components/landing/interview-preview";
+import { Magnetic, Reveal } from "@/components/landing/motion-bits";
+import { Pipeline } from "@/components/landing/pipeline";
+import { SiteHeader } from "@/components/landing/site-header";
 import { BrandMark } from "@/components/layout/app-shell";
-import { ModeToggle } from "@/components/ui/mode-toggle";
-import { buttonVariants } from "@/components/ui/button";
 import { getGithubLoginUrl } from "@/lib/api";
-import { cn } from "@/lib/utils";
 
-const extras = [
-  { icon: BarChart3, title: "Repo insights", body: "Languages, folders, biggest files and the tech stack, worked out from the code itself." },
-  { icon: Waypoints, title: "Code map", body: "An interactive map of which file imports which. Hover to trace a path, click to read the file." },
-  { icon: BookOpenText, title: "Docs writer", body: "Drafts a README, architecture notes, API docs or resume points from your indexed code." },
-  { icon: Gauge, title: "Your choice of AI", body: "Switch between Groq, Gemini and OpenRouter's free models, and see how much of today's quota each has used." },
-];
-
-const steps = [
-  {
-    title: "Connect GitHub",
-    body: "Sign in with GitHub. DevPilot lists your public and private repositories; nothing is copied until you choose a repo.",
-  },
-  {
-    title: "Index a repository",
-    body: "DevPilot reads the code, splits it into chunks that remember their line numbers, and stores them for search.",
-  },
-  {
-    title: "Ask, then get interviewed",
-    body: "Ask how something works and open the exact lines it came from. Then let DevPilot interview you about the project and score your answers.",
-  },
-];
+const languages = ["Java", "TypeScript", "Python", "Go", "Kotlin", "JavaScript", "Rust", "C++", "C#", "Ruby", "PHP", "Scala", "Swift", "Dart"];
 
 export default function HomePage() {
   const loginUrl = getGithubLoginUrl();
 
   return (
     <div className="flex min-h-svh flex-col">
-      <header className="border-b bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
-          <BrandMark />
-          <nav className="flex items-center gap-1">
-            <a href="#how-it-works" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden sm:inline-flex")}>
-              How it works
-            </a>
-            <ModeToggle />
-            <Link href="/login" className={buttonVariants({ variant: "outline", size: "sm" })}>
-              Sign in
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main className="flex-1">
-        <section className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
-          <div className="max-w-xl space-y-6">
-            <h1 className="text-4xl leading-[1.08] font-semibold tracking-[-0.02em] text-balance sm:text-5xl">
-              Know your project well enough to defend it in an interview.
-            </h1>
-            <p className="text-lg leading-relaxed text-muted-foreground">
-              DevPilot reads your GitHub repositories, answers questions with the exact lines of code
-              behind each answer, and runs mock interviews about the projects on your resume.
-            </p>
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <a href={loginUrl} className={cn(buttonVariants({ size: "lg" }), "h-10 gap-2 px-4")}>
-                <GitHubIcon className="size-4" />
-                Continue with GitHub
-              </a>
-              <a href="#how-it-works" className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "h-10 px-4")}>
-                See how it works
-              </a>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Works with Java, TypeScript, Python, Go and most other languages.
-            </p>
-          </div>
+        <Hero loginUrl={loginUrl} />
 
-          <LiveDemo />
+        {/* languages ticker */}
+        <section aria-label="Supported languages" className="relative overflow-hidden border-y bg-card/60 py-5">
+          <div className="marquee flex w-max gap-10 pr-10">
+            {[...languages, ...languages].map((lang, i) => (
+              <span key={i} aria-hidden={i >= languages.length} className="inline-flex items-center gap-2.5 text-sm whitespace-nowrap text-muted-foreground">
+                <LanguageIcon language={lang} size="sm" />
+                {lang}
+              </span>
+            ))}
+          </div>
+          <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-background to-transparent" />
+          <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-background to-transparent" />
         </section>
 
-        <section className="border-t">
-          <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-20">
-            <div className="space-y-4">
-              <h2 className="text-2xl font-semibold tracking-tight">An interviewer who has read your code</h2>
-              <p className="leading-relaxed text-muted-foreground">
-                Pick a level (intern, junior or senior) and a focus. Each question is written from a real part of
-                your repository, so you practise the follow-ups that catch people out: why you chose that design,
-                what happens when it fails, how it would scale.
+        {/* interview */}
+        <section id="interview" className="scroll-mt-16">
+          <div className="mx-auto grid w-full max-w-7xl gap-14 px-4 py-24 sm:px-6 md:py-32 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-20">
+            <Reveal className="space-y-6">
+              <p className="font-mono text-xs tracking-[0.18em] text-primary">INTERVIEW MODE</p>
+              <h2 className="text-[clamp(2rem,4.4vw,3.4rem)] leading-[1.02] font-semibold tracking-[-0.03em] text-balance">
+                An interviewer who has <span className="font-display font-normal text-primary italic">read your code.</span>
+              </h2>
+              <p className="max-w-md text-lg leading-relaxed text-muted-foreground">
+                Pick a level and a focus. Every question is written from a real part of your repository, so you
+                practise the follow-ups that catch people out: why that design, what happens when it fails, how it
+                would scale.
               </p>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>Answer by typing or speaking; questions can be read aloud.</li>
-                <li>Every answer gets a score out of 10, what worked, what to improve, and a model answer.</li>
-                <li>A final report tells you what to study next, tied to your own code.</li>
+              <ul className="space-y-3 text-[15px]">
+                {[
+                  "Answer by typing or speaking; questions can be read aloud.",
+                  "Each answer: a score out of 10, what worked, what to improve, a model answer.",
+                  "A final report says what to study next, tied to your own code.",
+                ].map((t) => (
+                  <li key={t} className="flex gap-3">
+                    <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
+                    <span className="text-muted-foreground">{t}</span>
+                  </li>
+                ))}
               </ul>
-            </div>
-            <ul className="space-y-3 self-center" aria-label="Example questions by level">
-              {[
-                { level: "Intern", q: "Walk me through what ResumeController.save does, step by step." },
-                { level: "Junior", q: "Why is the GitHub token encrypted before it is stored, and where is the key kept?" },
-                { level: "Senior", q: "What fails first if a thousand users index repositories at the same time?" },
-              ].map((item) => (
-                <li key={item.level} className="rounded-xl border bg-card p-4">
-                  <p className="text-xs font-medium text-primary">{item.level}</p>
-                  <p className="mt-1 leading-relaxed">{item.q}</p>
-                </li>
-              ))}
-            </ul>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <InterviewPreview />
+            </Reveal>
           </div>
         </section>
 
-        <section className="border-t cockpit-grid">
-          <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 md:py-20">
-            <h2 className="text-2xl font-semibold tracking-tight">Everything else your repo can tell you</h2>
-            <ul className="mt-10 grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 lg:grid-cols-4">
-              {extras.map((item) => (
-                <li key={item.title} className="bg-card p-5">
-                  <item.icon className="size-5 text-primary" />
-                  <h3 className="mt-3 font-medium">{item.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
-                </li>
-              ))}
-            </ul>
+        {/* features */}
+        <section id="features" className="scroll-mt-16 border-t bg-card/40">
+          <div className="mx-auto w-full max-w-7xl px-4 py-24 sm:px-6 md:py-32">
+            <Reveal className="mb-14 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+              <h2 className="max-w-2xl text-[clamp(2rem,4.4vw,3.4rem)] leading-[1.02] font-semibold tracking-[-0.03em] text-balance">
+                Everything else your repo <span className="font-display font-normal text-primary italic">can tell you.</span>
+              </h2>
+              <p className="max-w-xs text-muted-foreground">Try them here: hover the map, switch the AI, watch the docs write themselves.</p>
+            </Reveal>
+            <FeatureBento />
           </div>
         </section>
 
-        <section id="how-it-works" className="border-t bg-card">
-          <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 md:py-20">
-            <h2 className="text-2xl font-semibold tracking-tight">How it works</h2>
-            <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
-              {steps.map((step, index) => (
-                <li key={step.title} className="space-y-3 border-t-2 border-foreground pt-5">
-                  <p className="font-mono text-sm text-muted-foreground">Step {index + 1}</p>
-                  <h3 className="text-lg font-medium">{step.title}</h3>
-                  <p className="leading-relaxed text-muted-foreground">{step.body}</p>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-12">
-              <a href={loginUrl} className={cn(buttonVariants({ size: "lg" }), "h-10 gap-2 px-4")}>
-                <GitHubIcon className="size-4" />
-                Continue with GitHub
-              </a>
-            </div>
+        {/* how it works */}
+        <section id="how-it-works" className="scroll-mt-16 border-t">
+          <div className="mx-auto w-full max-w-7xl px-4 py-24 sm:px-6 md:py-32">
+            <Reveal className="mb-16 max-w-3xl">
+              <p className="font-mono text-xs tracking-[0.18em] text-primary">HOW IT WORKS</p>
+              <h2 className="mt-4 text-[clamp(2rem,4.4vw,3.4rem)] leading-[1.02] font-semibold tracking-[-0.03em] text-balance">
+                From repository to <span className="font-display font-normal text-primary italic">cited answer</span> in four steps.
+              </h2>
+            </Reveal>
+            <Pipeline />
+          </div>
+        </section>
+
+        {/* final call */}
+        <section className="relative isolate overflow-hidden border-t">
+          <div aria-hidden className="cockpit-grid hero-grid-mask absolute inset-0 -z-20" />
+          <div aria-hidden className="cta-glow absolute inset-0 -z-10" />
+          <div className="mx-auto flex w-full max-w-5xl flex-col items-center px-4 py-28 text-center sm:px-6 md:py-40">
+            <Reveal>
+              <h2 className="text-[clamp(2.4rem,6.5vw,5.2rem)] leading-[0.98] font-semibold tracking-[-0.035em] text-balance">
+                Ready for the <span className="font-display font-normal text-primary italic">follow-up</span> question?
+              </h2>
+              <p className="mx-auto mt-6 max-w-md text-lg text-balance text-muted-foreground">
+                Connect a repository, index it, and start asking. Then see how well you really know it.
+              </p>
+              <div className="mt-10">
+                <Magnetic strength={0.35}>
+                  <a
+                    href={loginUrl}
+                    className="group relative inline-flex h-14 items-center gap-3 overflow-hidden rounded-full bg-foreground px-8 text-base font-medium text-background transition-shadow hover:shadow-[0_14px_50px_-12px_var(--primary)]"
+                  >
+                    <span aria-hidden className="absolute inset-0 -translate-x-full bg-primary transition-transform duration-500 ease-out group-hover:translate-x-0" />
+                    <GitHubIcon className="relative size-5" />
+                    <span className="relative group-hover:text-primary-foreground">Continue with GitHub</span>
+                  </a>
+                </Magnetic>
+              </div>
+            </Reveal>
           </div>
         </section>
       </main>
 
       <footer className="border-t">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <BrandMark className="text-foreground" />
           <p>Built with Spring Boot, Spring AI, pgvector, Groq, Gemini and OpenRouter.</p>
         </div>
